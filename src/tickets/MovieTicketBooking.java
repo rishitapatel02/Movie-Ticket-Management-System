@@ -1,18 +1,24 @@
 package tickets;
 
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 public class MovieTicketBooking {
 
-    static ArrayList<Movie> movies = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
 
+    // Set to store movies
+    static Set<Movie> movies = new LinkedHashSet<>();
+
+    // ArrayList to store bookings
     static ArrayList<Booking> bookings = new ArrayList<>();
 
+    // HashMap to store available seats
     static HashMap<Integer, Integer> availableSeats = new HashMap<>();
-
-    static Scanner sc = new Scanner(System.in);
 
     static int nextMovieId = 4;
     static int nextBookingId = 1001;
@@ -20,25 +26,20 @@ public class MovieTicketBooking {
 
     public static void main(String[] args) {
 
-        // Default Movies
-
+        // Add default movies
         movies.add(new Movie(1, "Pushpa 2", 200, 50));
         movies.add(new Movie(2, "Stree 2", 150, 40));
         movies.add(new Movie(3, "Jawan", 180, 30));
 
-        // Available Seats
-
-        availableSeats.put(1, 50);
-        availableSeats.put(2, 40);
-        availableSeats.put(3, 30);
-
-        int choice;
+        // Initialize available seats
+        for (Movie m : movies) {
+            availableSeats.put(m.getMovieId(), m.getTotalSeats());
+        }
 
         while (true) {
 
             System.out.println("\n===== MOVIE TICKET BOOKING SYSTEM =====");
-
-            System.out.println("\n1. Display Movies");
+            System.out.println("1. Display Movies");
             System.out.println("2. Add Movie");
             System.out.println("3. Check Available Seats");
             System.out.println("4. Book Tickets");
@@ -47,9 +48,7 @@ public class MovieTicketBooking {
             System.out.println("7. Cancel Booking");
             System.out.println("8. Exit");
 
-            System.out.print("\nEnter your choice: ");
-
-            choice = sc.nextInt();
+            int choice = readInt("Enter your choice: ");
 
             switch (choice) {
 
@@ -62,15 +61,19 @@ public class MovieTicketBooking {
                     break;
 
                 case 3:
-                    checkSeats();
+                    checkAvailableSeats();
                     break;
 
                 case 4:
-                    bookTickets();
+                    if (bookTickets()) {
+                        System.out.println("\nThank you for booking!");
+                        sc.close();
+                        return;
+                    }
                     break;
 
                 case 5:
-                    viewBookings();
+                    viewAllBookings();
                     break;
 
                 case 6:
@@ -82,273 +85,82 @@ public class MovieTicketBooking {
                     break;
 
                 case 8:
-                    System.out.println("Thank you for using Movie Ticket Booking System!");
+                    System.out.println("Thank you for using our system!");
                     sc.close();
                     return;
 
                 default:
-                    System.out.println("Invalid choice!");
+                    System.out.println("Invalid choice! Try again.");
             }
         }
     }
 
-    // Display Movies
-
+    // Display all movies
     public static void displayMovies() {
 
-        System.out.println("\n----- AVAILABLE MOVIES -----");
+        System.out.println("\n===== AVAILABLE MOVIES =====");
 
         if (movies.isEmpty()) {
-
             System.out.println("No movies available.");
             return;
         }
 
         for (Movie m : movies) {
-
             m.displayMovie();
-
-            System.out.println("Available Seats: "
-                    + availableSeats.get(m.getMovieId()));
         }
     }
 
-    // Add Movie
-
+    // Add a new movie
     public static void addMovie() {
 
-        sc.nextLine();
+        System.out.println("\n===== ADD MOVIE =====");
 
-        System.out.print("Enter Movie Name: ");
-        String name = sc.nextLine();
-
-        System.out.print("Enter Ticket Price: ");
-        double price = sc.nextDouble();
-
-        System.out.print("Enter Total Seats: ");
-        int seats = sc.nextInt();
-
-        if (name.trim().isEmpty() || price <= 0 || seats <= 0) {
-
-            System.out.println("Invalid movie details!");
-            return;
-        }
-
-        Movie m = new Movie(nextMovieId, name, price, seats);
-
-        movies.add(m);
-
-        availableSeats.put(nextMovieId, seats);
-
-        System.out.println("Movie added successfully!");
-
-        nextMovieId++;
-    }
-
-    // Check Seats
-
-    public static void checkSeats() {
-
-        displayMovies();
-
-        System.out.print("Enter Movie ID: ");
-        int id = sc.nextInt();
-
-        Movie m = findMovie(id);
-
-        if (m != null) {
-
-            System.out.println("Movie: " + m.getMovieName());
-
-            System.out.println("Available Seats: "
-                    + availableSeats.get(id));
-
-        } else {
-
-            System.out.println("Movie not found!");
-        }
-    }
-
-    // Book Tickets
-
-    public static void bookTickets() {
-
-        displayMovies();
-
-        System.out.print("Enter Movie ID: ");
-        int id = sc.nextInt();
-
-        Movie m = findMovie(id);
-
-        if (m == null) {
-
-            System.out.println("Movie not found!");
-            return;
-        }
-
-        int seats = availableSeats.get(id);
-
-        System.out.println("Available Seats: " + seats);
-
-        System.out.print("Enter Number of Tickets: ");
-        int tickets = sc.nextInt();
-
-        if (tickets <= 0) {
-
-            System.out.println("Enter a valid number of tickets.");
-            return;
-        }
-
-        if (tickets > seats) {
-
-            System.out.println("Sorry! Not enough seats available.");
-            return;
-        }
-
-        sc.nextLine();
-
-        // Name Validation
+        int movieId = nextMovieId++;
 
         String name;
 
         while (true) {
+            System.out.print("Enter Movie Name: ");
+            name = sc.nextLine().trim();
 
-            System.out.print("Enter Customer Name: ");
-            name = sc.nextLine();
-
-            if (isValidName(name)) {
+            if (name.matches("[a-zA-Z0-9 ]+")
+                    && name.matches(".*[a-zA-Z].*")) {
                 break;
-            } else {
-                System.out.println("Invalid name! Enter letters only.");
             }
+
+            System.out.println("Invalid movie name! Try again.");
         }
 
-        // Phone Validation
+        double price = readDouble("Enter Ticket Price: ");
 
-        String phone;
-
-        while (true) {
-
-            System.out.print("Enter Phone Number: ");
-            phone = sc.nextLine();
-
-            if (isValidPhone(phone)) {
-                break;
-            } else {
-                System.out.println("Enter exactly 10 digits!");
-            }
+        while (price <= 0) {
+            System.out.println("Price must be greater than zero.");
+            price = readDouble("Enter Ticket Price: ");
         }
 
-        // Create Customer
+        int seats = readInt("Enter Total Seats: ");
 
-        Customer c = new Customer(nextCustomerId, name, phone);
+        while (seats <= 0) {
+            System.out.println("Seats must be greater than zero.");
+            seats = readInt("Enter Total Seats: ");
+        }
 
-        // Create Booking
+        Movie m = new Movie(movieId, name, price, seats);
 
-        Booking b = new Booking(nextBookingId, c, m, tickets);
+        if (movies.add(m)) {
+            availableSeats.put(movieId, seats);
 
-        bookings.add(b);
-
-        // Update Seats
-
-        availableSeats.put(id, seats - tickets);
-
-        System.out.println("\nTickets booked successfully!");
-
-        b.displayBooking();
-
-        System.out.println("\nThank you for booking with us!");
-        System.out.println("Exiting Movie Ticket Booking System...");
-
-        sc.close();
-
-        System.exit(0);
-    }
-
-    // Name Validation
-
-    public static boolean isValidName(String name) {
-
-        return name.matches("[a-zA-Z ]+");
-    }
-
-    // Phone Validation
-
-    public static boolean isValidPhone(String phone) {
-
-        return phone.matches("[0-9]{10}");
-    }
-
-    // View All Bookings
-
-    public static void viewBookings() {
-
-        if (bookings.isEmpty()) {
-
-            System.out.println("No bookings available.");
-
+            System.out.println("Movie added successfully!");
+            System.out.println("Movie ID: " + movieId);
         } else {
-
-            for (Booking b : bookings) {
-                b.displayBooking();
-            }
+            System.out.println("Movie already exists.");
         }
     }
 
-    // Search Booking
-
-    public static void searchBooking() {
-
-        System.out.print("Enter Booking ID: ");
-        int id = sc.nextInt();
-
-        Booking b = findBooking(id);
-
-        if (b != null) {
-
-            System.out.println("Booking found!");
-
-            b.displayBooking();
-
-        } else {
-
-            System.out.println("Booking not found!");
-        }
-    }
-
-    // Cancel Booking
-
-    public static void cancelBooking() {
-
-        System.out.print("Enter Booking ID to cancel: ");
-        int id = sc.nextInt();
-
-        Booking b = findBooking(id);
-
-        if (b != null) {
-
-            int movieId = b.getMovie().getMovieId();
-
-            int oldSeats = availableSeats.get(movieId);
-
-            availableSeats.put(movieId, oldSeats + b.getTickets());
-
-            bookings.remove(b);
-
-            System.out.println("Booking cancelled successfully!");
-
-        } else {
-
-            System.out.println("Booking not found!");
-        }
-    }
-
-    // Find Movie
-
+    // Find movie using movie ID
     public static Movie findMovie(int id) {
 
         for (Movie m : movies) {
-
             if (m.getMovieId() == id) {
                 return m;
             }
@@ -357,17 +169,207 @@ public class MovieTicketBooking {
         return null;
     }
 
-    // Find Booking
+    // Check available seats
+    public static void checkAvailableSeats() {
 
+        displayMovies();
+
+        int id = readInt("Enter Movie ID: ");
+
+        Movie m = findMovie(id);
+
+        if (m == null) {
+            System.out.println("Movie not found!");
+            return;
+        }
+
+        System.out.println("Movie Name: " + m.getMovieName());
+        System.out.println("Available Seats: "
+                + availableSeats.get(id));
+    }
+
+    // Book tickets
+    public static boolean bookTickets() {
+
+        displayMovies();
+
+        int movieId = readInt("Enter Movie ID: ");
+
+        Movie movie = findMovie(movieId);
+
+        if (movie == null) {
+            System.out.println("Movie not found!");
+            return false;
+        }
+
+        int seats = availableSeats.get(movieId);
+
+        System.out.println("Available Seats: " + seats);
+
+        int tickets = readInt("Enter Number of Tickets: ");
+
+        if (tickets <= 0) {
+            System.out.println("Please enter a valid ticket quantity.");
+            return false;
+        }
+
+        if (tickets > seats) {
+            System.out.println("Not enough seats available!");
+            return false;
+        }
+
+        // Get customer name
+        String name;
+
+        while (true) {
+
+            System.out.print("Enter Customer Name: ");
+            name = sc.nextLine().trim();
+
+            if (name.matches("[a-zA-Z]+(?: [a-zA-Z]+)*")) {
+                break;
+            }
+
+            System.out.println("Invalid name! Enter letters only.");
+        }
+
+        // Get phone number
+        String phone;
+
+        while (true) {
+
+            System.out.print("Enter Contact Number: ");
+            phone = sc.nextLine().trim();
+
+            if (phone.matches("[0-9]{10}")) {
+                break;
+            }
+
+            System.out.println("Enter exactly 10 digits!");
+        }
+
+        // Create customer
+        Customer customer = new Customer(
+                nextCustomerId++, name, phone
+        );
+
+        // Create booking
+        Booking booking = new Booking(
+                nextBookingId++, customer, movie, tickets
+        );
+
+        // Update available seats
+        availableSeats.put(movieId, seats - tickets);
+
+        // Store booking
+        bookings.add(booking);
+
+        System.out.println("\nTicket booked successfully!");
+
+        booking.displayBooking();
+
+        System.out.println("Remaining Seats: "
+                + availableSeats.get(movieId));
+
+        return true;
+    }
+
+    // View all bookings
+    public static void viewAllBookings() {
+
+        System.out.println("\n===== ALL BOOKINGS =====");
+
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings found.");
+            return;
+        }
+
+        for (Booking b : bookings) {
+            b.displayBooking();
+        }
+    }
+
+    // Find booking using booking ID
     public static Booking findBooking(int id) {
 
         for (Booking b : bookings) {
-
             if (b.getBookingId() == id) {
                 return b;
             }
         }
 
         return null;
+    }
+
+    // Search booking
+    public static void searchBooking() {
+
+        int id = readInt("Enter Booking ID: ");
+
+        Booking booking = findBooking(id);
+
+        if (booking == null) {
+            System.out.println("Booking not found!");
+        } else {
+            booking.displayBooking();
+        }
+    }
+
+    // Cancel booking
+    public static void cancelBooking() {
+
+        int id = readInt("Enter Booking ID to Cancel: ");
+
+        Booking booking = findBooking(id);
+
+        if (booking == null) {
+            System.out.println("Booking not found!");
+            return;
+        }
+
+        int movieId = booking.getMovie().getMovieId();
+
+        int currentSeats = availableSeats.get(movieId);
+
+        // Restore seats
+        availableSeats.put(
+                movieId, currentSeats + booking.getTickets()
+        );
+
+        // Remove booking
+        bookings.remove(booking);
+
+        System.out.println("Booking cancelled successfully!");
+        System.out.println("Seats restored successfully.");
+    }
+
+    // Read integer safely
+    public static int readInt(String message) {
+
+        while (true) {
+
+            System.out.print(message);
+
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number!");
+            }
+        }
+    }
+
+    // Read decimal safely
+    public static double readDouble(String message) {
+
+        while (true) {
+
+            System.out.print(message);
+
+            try {
+                return Double.parseDouble(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid amount!");
+            }
+        }
     }
 }

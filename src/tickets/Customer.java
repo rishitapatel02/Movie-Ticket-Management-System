@@ -1,37 +1,56 @@
 package tickets;
 
-public class Customer extends User {
+public class Customer {
 
     private int customerId;
+    private String name;
+    private String phone;
 
     // Constructor
-
     public Customer(int customerId, String name, String phone) {
-
-        super(name, phone);
-
         this.customerId = customerId;
+        this.name = name;
+        this.phone = phone;
     }
 
-    // Getter
-
+    // Getters
     public int getCustomerId() {
         return customerId;
     }
 
-    // Setter
+    public String getName() {
+        return name;
+    }
 
+    public String getPhone() {
+        return phone;
+    }
+
+    // Setters
     public void setCustomerId(int customerId) {
         this.customerId = customerId;
     }
 
-    // Method Overriding
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    @Override
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    // Display customer details
     public void displayDetails() {
-
         System.out.println("Customer ID: " + customerId);
-        System.out.println("Customer Name: " + getName());
-        System.out.println("Phone Number: " + getPhone());
+        System.out.println("Customer Name: " + name);
+        System.out.println("Phone Number: " + phone);
+    }
+
+    // Method Overriding
+    @Override
+    public String toString() {
+        return "Customer ID: " + customerId
+                + "\nCustomer Name: " + name
+                + "\nPhone Number: " + phone;
     }
 }

@@ -1,6 +1,8 @@
 package tickets;
 
-public class Movie {
+import java.util.Objects;
+
+public class Movie{
 
     private int movieId;
     private String movieName;
@@ -10,15 +12,13 @@ public class Movie {
     // Constructor
     public Movie(int movieId, String movieName,
                   double ticketPrice, int totalSeats) {
-
         this.movieId = movieId;
         this.movieName = movieName;
         this.ticketPrice = ticketPrice;
         this.totalSeats = totalSeats;
     }
 
-    // Getter methods
-
+    // Getters
     public int getMovieId() {
         return movieId;
     }
@@ -35,8 +35,7 @@ public class Movie {
         return totalSeats;
     }
 
-    // Setter methods
-
+    // Setters
     public void setMovieId(int movieId) {
         this.movieId = movieId;
     }
@@ -54,24 +53,41 @@ public class Movie {
     }
 
     // Display movie details
-
     public void displayMovie() {
-
         System.out.println("Movie ID: " + movieId);
         System.out.println("Movie Name: " + movieName);
         System.out.println("Ticket Price: Rs. " + ticketPrice);
         System.out.println("Total Seats: " + totalSeats);
+        
         System.out.println("--------------------------");
     }
 
     // Method Overriding
-
     @Override
     public String toString() {
-
         return "Movie ID: " + movieId
                 + "\nMovie Name: " + movieName
                 + "\nTicket Price: Rs. " + ticketPrice
                 + "\nTotal Seats: " + totalSeats;
+    }
+
+    // Compare movie using movieId
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+
+        Movie other = (Movie) obj;
+        return movieId == other.movieId;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(movieId);
     }
 }

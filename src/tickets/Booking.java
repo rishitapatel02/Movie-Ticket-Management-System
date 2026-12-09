@@ -5,11 +5,10 @@ public class Booking {
     private int bookingId;
     private Customer customer;
     private Movie movie;
+    private Payment payment;
     private int tickets;
-    private double totalAmount;
 
     // Constructor
-
     public Booking(int bookingId, Customer customer,
                    Movie movie, int tickets) {
 
@@ -18,11 +17,14 @@ public class Booking {
         this.movie = movie;
         this.tickets = tickets;
 
-        this.totalAmount = movie.getTicketPrice() * tickets;
+        double totalAmount = movie.getTicketPrice() * tickets;
+
+        this.payment = new Payment(
+                bookingId, totalAmount, "Successful"
+        );
     }
 
-    // Getter methods
-
+    // Getters
     public int getBookingId() {
         return bookingId;
     }
@@ -35,16 +37,15 @@ public class Booking {
         return movie;
     }
 
+    public Payment getPayment() {
+        return payment;
+    }
+
     public int getTickets() {
         return tickets;
     }
 
-    public double getTotalAmount() {
-        return totalAmount;
-    }
-
-    // Setter methods
-
+    // Setters
     public void setBookingId(int bookingId) {
         this.bookingId = bookingId;
     }
@@ -57,29 +58,39 @@ public class Booking {
         this.movie = movie;
     }
 
+    public void setPayment(Payment payment) {
+        this.payment = payment;
+    }
+
     public void setTickets(int tickets) {
         this.tickets = tickets;
     }
 
-    public void setTotalAmount(double totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
     // Display booking details
-
     public void displayBooking() {
 
-        System.out.println("\n----- BOOKING DETAILS -----");
-
+        System.out.println("\n===== BOOKING DETAILS =====");
         System.out.println("Booking ID: " + bookingId);
 
-        // Calling overridden method
         customer.displayDetails();
 
-        System.out.println("Movie: " + movie.getMovieName());
-        System.out.println("Tickets: " + tickets);
-        System.out.println("Total Amount: Rs. " + totalAmount);
+        System.out.println("Movie Name: " + movie.getMovieName());
+        System.out.println("Number of Tickets: " + tickets);
 
-        System.out.println("---------------------------");
+        System.out.println("\n===== PAYMENT DETAILS =====");
+        payment.displayPayment();
+
+        System.out.println("===========================");
+    }
+
+    // Method Overriding
+    @Override
+    public String toString() {
+        return "Booking ID: " + bookingId
+                + "\nCustomer: " + customer.getName()
+                + "\nMovie: " + movie.getMovieName()
+                + "\nTickets: " + tickets
+                + "\nTotal Amount: Rs. " + payment.getAmount()
+                + "\nPayment Status: " + payment.getPaymentStatus();
     }
 }
